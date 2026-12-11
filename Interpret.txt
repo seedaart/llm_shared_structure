@@ -1,0 +1,21 @@
+Seeing all four coordinates together reveals a remarkably clean geometry: your 4-dimensional bottleneck is essentially learning a **compressed syntactic-semantic partition of the next-token slot**, allocating its highest variance to the biggest structural splits in LAMBADA (proper names vs. common nouns, nouns vs. non-nouns, possessive slots vs. dialogue vocatives, and verbs).
+
+| Coord | Std | Positive Extreme (+) | Negative Extreme (−) | Core Axis |
+| --- | --- | --- | --- | --- |
+| **3** | **1.343** | Definite **places / containers** in dialogue (`in the lake`, `this garage`, `the tube`) | **Character proper names** (`james`, `johnny`, `julianna`, `macey`, `bobby`) | **Common/spatial noun vs. Proper name** |
+| **1** | **0.939** | **Clause-final modifiers & predicates** (`again`, `either`, `though`, `high`, `violent`) | **Definite physical objects** (`to/towards/off the` + `path`, `truck`, `body`, `book`, `bars`) | **Non-noun predicate/adverb vs. Definite common noun** |
+| **4** | **0.796** | **Possessed body parts & personal items** (`his/her` + `hand`, `cheek`, `arm`, `toothbrush`, `coffee`) | **Post-punctuation dialogue vocatives & callouts** (`, winston`, `, josh`, `, gage`, `... goats`, `` whatever`) | **Possessive NP vs. Dialogue vocative / pause** |
+| **2** | **0.377** | **Past-tense finite verbs** after a subject (`i forgot`, `molly ... asked`, `you screamed`, `he ran`, `i dreamed`) | **Direct / prepositional objects** (`the lot`, `the orb`, `the swamp`, `the vortex`, `itself`) | **Finite verb vs. Object complement** |
+
+---
+
+### How the 4 Axes Partition the Prediction Problem
+
+* **Coordinate 3 (std 1.343) is the primary entity-type split.** It carries the most variance because LAMBADA targets are heavily split between **character names** (no determiner, preceded by `to`/`at`/transitive verbs) and **common nouns** (preceded by `the`/`this`). Separating proper names from common nouns immediately rules out most of the vocabulary.
+* **Coordinate 1 (std 0.939) is the noun vs. non-noun (predicative) split.** Where Coordinate 3 splits *types* of nouns, Coordinate 1 separates **definite physical nouns** (`the + [object]`) from **clause-closing adverbs, discourse particles, and predicate adjectives** (`again`, `either`, `though`, `high`, `violent`).
+* **Coordinate 4 (std 0.796) separates possessive NPs from dialogue vocatives.** Notice the clean surface trigger: the positive pole is 5/5 **possessive determiner (`his`/`her`) + body part or personal item**, while the negative pole is 5/5 **mid-dialogue punctuation (`,`, `...`, ```) + direct address name or quoted word**. This also explains how the model distinguishes a character name used as a *grammatical object* (`glared at julianna` → Coord 3 negative) from a character name used as a *vocative* (`wait , josh` → Coord 4 negative).
+* **Coordinate 2 (std 0.377) carves out the verb slot.** It has the smallest variance because finite verbs are a smaller fraction of LAMBADA targets than nouns. The positive pole is 5/5 **subject + past-tense verb**, cleanly isolated from object complements on the negative pole.
+
+### One Subtle Detail to Watch
+
+Because these are **joint posterior** extremes ($E[z \mid x, y, \hat{\theta}]$), the representation is seeing both the prefix $x$ and the target $y$ when computing these rankings. That explains why the target-word POS and semantic classes are almost 100% pure at the extremes. If you compare these against the **prefix-only prior/encoder** extremes ($E[z \mid x, \hat{\theta}]$), any drop in purity will tell you how much of each coordinate is predictable from the prefix alone versus how much relies on the held-out word.

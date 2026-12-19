@@ -1,0 +1,31 @@
+Poster Plan
+
+1. Introduce the Problem (Goal/Motivation/Contribution)
+    -Figure 1 from HW3
+2. Describe the Data
+    -Give One exmaple data point 
+3. model
+    -Describe model
+    -Graphical Model 
+4. Inference
+    -Describe the EM algorithm as in HW3
+    -Add expressions for P(x_*,y_* | theta), P(y_* | x_*, theta) - marginalize z_*
+5. Evaluation
+    - log joint probability log P(x_*,y* | thetahat)
+    - PVE_{x->y}
+    - \Delta_{x->y}
+    - Describe controls
+6. Results: K=32 vs Controls 
+    - Plot Test only set PVE, Conditional Gain, Marginal Gain 
+    - Test set Joint gain over K=0 and shuffle
+7. Results: Sweep K
+    - Joint gain over K = 0 (train/test/val)
+    - Plot Test only PVE/Conditional Gain/Marginal Gain vs K
+8. Model revision 
+    - Full covariance allowed and Regularize towards \tau*I covariance matrix
+    - Mean log P(x,y|thetahat) vs regularization plot (train/val on the plot) for K = 16
+    - Better than diagonal on lower K, worse on large K. Plot validation joint prob vs K for both diagonal and regiularization in one plot
+    - Test only Joint Gain over K = 0 and shuffle for K = 32
+9. Interpretability
+    - For regularized K=4 model. Show top 3 and bottom 3 examples for each of the datapoint.
+    - Look at interpret.txt and mention what each coordinate represents
